@@ -1,0 +1,15 @@
+laravel: '@testbench'
+providers:
+  - InterPort\Motion\MotionServiceProvider
+  - Workbench\App\Providers\WorkbenchServiceProvider
+env:
+  - APP_KEY=base64:AckfSECXIvnK5r28GVIWUAxmbBSjTsmFAckfSECXIvk=
+  - APP_LOCALE=es
+  - APP_DEBUG=true
+  - SESSION_DRIVER=file
+  - CACHE_STORE=file
+workbench:
+  welcome: false
+  discovers:
+    web: true
+    views: true

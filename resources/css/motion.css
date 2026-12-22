@@ -1,0 +1,128 @@
+/* InterPort Motion: suave, corto y sin rebotes. Solo opacity y transformaciones. */
+
+@theme {
+    --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+:root {
+    --motion-fast: 120ms;
+    --motion-base: 200ms;
+    --motion-slow: 280ms;
+    --motion-shift: 8px;
+    --motion-scale: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --motion-base: 120ms;
+        --motion-slow: 120ms;
+        --motion-shift: 0px;
+        --motion-scale: 1;
+    }
+}
+
+@keyframes motion-enter {
+    from { opacity: 0; transform: translateY(var(--motion-shift)); }
+}
+
+@keyframes motion-leave {
+    to { opacity: 0; transform: scale(var(--motion-scale)); }
+}
+
+@keyframes motion-fade {
+    from { opacity: 0; }
+}
+
+@keyframes motion-shimmer {
+    from { background-position: 150% 0; }
+    to { background-position: -50% 0; }
+}
+
+/* Contenido que aparece: el elemento necesita wire:key para volver a entrar al cambiar. */
+.motion-enter { animation: motion-enter var(--motion-base) var(--ease-smooth); }
+.motion-swap { display: inline-block; animation: motion-enter var(--motion-base) var(--ease-smooth); }
+
+/* Botones y tarjetas que responden al presionar. */
+.motion-press { transition: scale var(--motion-fast) var(--ease-smooth); }
+.motion-press:active { scale: var(--motion-scale); }
+
+/* View Transitions de Livewire: wire:transition y wire:transition.navigate. */
+::view-transition-group(*),
+::view-transition-new(*) {
+    animation-duration: var(--motion-base);
+    animation-timing-function: var(--ease-smooth);
+}
+
+::view-transition-old(*) {
+    animation-duration: var(--motion-fast);
+    animation-timing-function: var(--ease-smooth);
+}
+
+.motion-item { view-transition-class: motion-item; }
+::view-transition-group(.motion-item) { animation-timing-function: var(--ease-move); }
+::view-transition-new(.motion-item):only-child { animation-name: motion-enter; }
+::view-transition-old(.motion-item):only-child { animation-name: motion-leave; }
+
+/* Primero sale lo anterior y luego entra lo nuevo: dos textos superpuestos se leen como un error. */
+.motion-page { view-transition-class: motion-page; }
+::view-transition-group(.motion-page) { animation-name: none; }
+::view-transition-old(.motion-page) { animation-name: motion-leave; animation-fill-mode: both; --motion-scale: 1; }
+::view-transition-new(.motion-page) { animation-name: motion-enter; animation-fill-mode: both; animation-delay: 80ms; }
+
+/* Reserva el espacio de la barra de desplazamiento para que las páginas cortas no se corran. */
+html:has(.motion-page) { scrollbar-gutter: stable; }
+
+/* <x-motion::tabs> */
+.motion-tabs { position: relative; display: flex; gap: 0.25rem; border-bottom: 1px solid var(--color-line, #dde3ea); }
+.motion-tab {
+    padding: 0.625rem 0.875rem; font-size: 0.875rem; font-weight: 500; white-space: nowrap; cursor: pointer;
+    color: var(--color-ink-muted, #5b6774); transition: color var(--motion-fast) var(--ease-smooth);
+}
+.motion-tab:hover, .motion-tab[aria-selected='true'] { color: var(--color-ink, #1f2933); }
+.motion-tab:focus-visible { outline: 2px solid var(--color-primary, #0f5c9c); outline-offset: -2px; }
+.motion-tabs-indicator {
+    position: absolute; bottom: -1px; left: 0; width: 1px; height: 2px; transform-origin: left; pointer-events: none;
+    background: var(--color-primary, #0f5c9c);
+}
+.motion-tabs-indicator[data-ready] { transition: transform var(--motion-base) var(--ease-smooth); }
+
+/* <x-motion::number> */
+.motion-number { display: inline-block; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.motion-number-visual { display: inline-flex; line-height: 1.2; }
+.motion-digit { display: inline-block; height: 1.2em; overflow: hidden; }
+.motion-digit > span { display: block; transform: translateY(calc(var(--digit) * -10%)); }
+.motion-digit > span > span { display: block; height: 1.2em; }
+.motion-number-visual[data-ready] .motion-digit > span { transition: transform calc(var(--motion-slow) * 1.5) var(--ease-smooth); }
+
+/* <x-motion::hold> */
+.motion-hold {
+    position: relative; overflow: hidden; isolation: isolate; cursor: pointer; user-select: none; touch-action: manipulation;
+    padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 500; border-radius: var(--radius-app, 3px);
+    color: var(--color-danger, #b91c1c); background: var(--color-danger-soft, #fbeaea);
+    -webkit-touch-callout: none;
+}
+.motion-hold:focus-visible { outline: 2px solid var(--color-danger, #b91c1c); outline-offset: 2px; }
+.motion-hold:disabled { opacity: 0.5; cursor: not-allowed; }
+.motion-hold-fill {
+    position: absolute; inset: 0; z-index: -1; transform: scaleX(0); transform-origin: left; opacity: 0.22;
+    background: var(--color-danger, #b91c1c); transition: transform var(--motion-base) var(--ease-smooth);
+}
+.motion-hold[data-holding] .motion-hold-fill { transform: scaleX(1); transition: transform var(--motion-hold, 900ms) linear; }
+
+/* <x-motion::shimmer>: único efecto continuo; solo mientras algo está en proceso. */
+.motion-shimmer {
+    color: transparent; background-clip: text; -webkit-background-clip: text; background-size: 200% 100%;
+    background-image: linear-gradient(100deg, var(--color-ink-muted, #5b6774) 40%, var(--color-line, #dde3ea) 50%, var(--color-ink-muted, #5b6774) 60%);
+    animation: motion-shimmer 1.8s linear infinite;
+}
+
+/* <x-motion::dither> */
+.motion-dither { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+
+@media (prefers-reduced-motion: reduce) {
+    .motion-enter, .motion-swap { animation-name: motion-fade; }
+    .motion-number-visual[data-ready] .motion-digit > span { transition: none; }
+    .motion-tabs-indicator[data-ready] { transition: none; }
+    .motion-shimmer { animation: none; background: none; color: var(--color-ink-muted, #5b6774); }
+}

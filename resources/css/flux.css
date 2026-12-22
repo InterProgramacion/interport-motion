@@ -1,0 +1,29 @@
+/* Alinea modal, flyout y avisos de Flux con los tiempos de InterPort Motion. Importar después de flux.css. */
+
+[data-flux-modal] > dialog,
+[data-flux-modal] > dialog::backdrop {
+    transition: opacity var(--motion-fast) var(--ease-smooth), transform var(--motion-fast) var(--ease-smooth),
+        overlay var(--motion-fast) allow-discrete, display var(--motion-fast) allow-discrete;
+}
+
+[data-flux-modal] > dialog[open],
+[data-flux-modal] > dialog[open]::backdrop {
+    transition-duration: var(--motion-base);
+}
+
+[data-flux-modal] > dialog[data-flux-flyout] { transition-duration: var(--motion-base); }
+[data-flux-modal] > dialog[open][data-flux-flyout] { transition-duration: var(--motion-slow); }
+
+@media (prefers-reduced-motion: reduce) {
+    [data-flux-modal] > dialog:not([data-flux-modal-overflow]),
+    [data-flux-modal] > dialog[open][data-flux-flyout],
+    [data-flux-modal-content],
+    [data-flux-toast-dialog] {
+        transform: none !important;
+    }
+
+    @starting-style {
+        [data-flux-modal] > dialog[open],
+        [data-flux-modal] > dialog[open][data-flux-flyout] { transform: none !important; }
+    }
+}

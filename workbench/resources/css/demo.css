@@ -1,0 +1,29 @@
+@import 'tailwindcss';
+@import '../../../vendor/livewire/flux/dist/flux.css';
+@import '../../../resources/css/motion.css';
+@import '../../../resources/css/flux.css';
+
+@source '../views';
+@source '../../../resources/views';
+@source '../../../vendor/livewire/flux/stubs/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --color-primary: #0f5c9c;
+    --color-primary-soft: #e7f0f8;
+    --color-success: #15803d;
+    --color-success-soft: #e8f5ec;
+    --color-danger: #b91c1c;
+    --color-danger-soft: #fbeaea;
+    --color-surface: #f6f8fa;
+    --color-line: #dde3ea;
+    --color-ink: #1f2933;
+    --color-ink-muted: #5b6774;
+    --radius-app: 3px;
+    --color-accent: var(--color-primary);
+    --color-accent-content: var(--color-primary);
+    --color-accent-foreground: #ffffff;
+}
+
+[x-cloak] { display: none !important; }
